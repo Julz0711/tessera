@@ -1,4 +1,5 @@
-# Self-hosting: app + Postgres + Caddy (automatic HTTPS for tessera.gtkncht.com).
+# Self-hosting: the app container only. Database stays on Neon (DATABASE_URL in .env),
+# HTTPS and the domain come from a Cloudflare Tunnel pointing at port 3000.
 # Usage: cp deploy/env.example .env, fill it in, then `docker compose up -d --build`.
 services:
   app:
@@ -9,11 +10,10 @@ services:
         NEXT_PUBLIC_LEGAL_ADDRESS: ${NEXT_PUBLIC_LEGAL_ADDRESS}
         NEXT_PUBLIC_LEGAL_EMAIL: ${NEXT_PUBLIC_LEGAL_EMAIL}
     restart: unless-stopped
-    depends_on:
-      db:
-        condition: service_healthy
+    ports:
+      - "3000:3000"
     environment:
-      DATABASE_URL: postgresql://tessera:${POSTGRES_PASSWORD}@db:5432/tessera
+      DATABASE_URL: ${DATABASE_URL}
       AUTH_SECRET: ${AUTH_SECRET}
       APP_URL: https://${DOMAIN:-tessera.gtkncht.com}
       TRUST_PROXY: "1"
@@ -22,29 +22,3 @@ services:
       AUTH_DISCORD_ID: ${AUTH_DISCORD_ID:-}
       AUTH_DISCORD_SECRET: ${AUTH_DISCORD_SECRET:-}
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
-  db:
-    image: postgres:17
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: tessera
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: tessera
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U tessera"]
-      interval: 5s
-      retries: 10
-  caddy:
-    image: caddy:2
-    restart: unless-stopped
-    ports: ["80:80", "443:443"]
-    environment:
-      DOMAIN: ${DOMAIN:-tessera.gtkncht.com}
-    volumes:
-      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-    depends_on: [app]
-volumes:
-  pgdata:
-  caddy_data:
