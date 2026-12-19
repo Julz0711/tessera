@@ -3,6 +3,11 @@
 # Usage: cp deploy/env.example .env, fill it in, then `docker compose up -d --build`.
 services:
   app:
+    container_name: tessera
+    labels:
+      icon: https://raw.githubusercontent.com/Julz0711/tessera/feat/game/public/icons/icon-512.png
+      name: Tessera
+      web: "3000"
     build:
       context: .
       args:
@@ -25,3 +30,12 @@ services:
       AUTH_DISCORD_ID: ${AUTH_DISCORD_ID:-}
       AUTH_DISCORD_SECRET: ${AUTH_DISCORD_SECRET:-}
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+
+x-casaos:
+  title:
+    en_us: Tessera
+  tagline:
+    en_us: Settlers board game for friends
+  icon: https://raw.githubusercontent.com/Julz0711/tessera/feat/game/public/icons/icon-512.png
+  port_map: "3000"
+  index: /
